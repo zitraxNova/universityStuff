@@ -5,6 +5,7 @@
 void prosm(int size, double **matrix) {
 // Перебор всех строк матрицы от 0 до size-1
         for (int i = 0; i < size; i++) {
+// Перебор всех столбцов матрицы 
         for (int j = 0; j < size; j++) printf("%g ", matrix[i][j]);
         printf("\n");
     }
