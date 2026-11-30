@@ -28,6 +28,7 @@ int main() {
     for (int i = 0; i < size; i++) for (int j = 0; j < size; j++) scanf("%lf", &matrix[i][j]);
 
     for (int i = 0; i < size; i++) for (int j = 0; j < size - 1 - i; j++) {
+// Если на диагонали ноль - ищется нулевой элемент ниже в том же столбце 
         if (matrix[i][i] == 0) {
             int flag = 0;
             for (int kef = i + 1; kef < size; kef++) {
