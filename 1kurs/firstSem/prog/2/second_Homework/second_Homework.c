@@ -14,7 +14,8 @@ int main() {
     int size;
     printf("Введите размер матрицы. (Только квадратные матрицы имеют определитель)\n");
     scanf("%d", &size);
-    printf("Вводите числа в матрицу: \n");
+    printf("Вводите числа в матрицу: \n")
+// Выделение памяти 
     double **matrix = (double**)malloc(size * sizeof(double*)), opred = 1;
     if (matrix == NULL) {
         printf("Ошибка, память не выделилась!");
