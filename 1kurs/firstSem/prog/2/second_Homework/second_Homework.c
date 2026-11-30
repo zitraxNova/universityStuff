@@ -52,6 +52,7 @@ int main() {
                 return 0;
             }
         }
+// koef - это множитель, при котором koef * matrix[i][i] == matrix[j+i+1][i].
         double koef = matrix[j + i + 1][i] / matrix[i][i];
         for (int t = 0; t < size; t++) matrix[j + i + 1][t] -= koef * matrix[i][t];
     }
