@@ -9,7 +9,7 @@
 const char *USERS_DIR = "users";
 const char *SECRET_KEY_FILE = "secret.key";
 
-// Использование enum для целых чисел — правильный способ в C для размеров массивов
+
 enum {
     LINE  = 256,
     LOGIN = 64,
