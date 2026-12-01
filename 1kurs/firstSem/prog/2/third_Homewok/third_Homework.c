@@ -9,14 +9,13 @@
 const char *USERS_DIR = "users";
 const char *SECRET_KEY_FILE = "secret.key";
 
-// Использование enum для целых чисел — правильный способ в C для размеров массивов
 enum {
     LINE  = 256,
     LOGIN = 64,
     PASS  = 128
 };
 
-// ввод пароля без echo
+// read password (no echo)
 void read_password(const char *prompt, char *buf, int size)
 {
     struct termios oldt, newt;
@@ -36,7 +35,7 @@ void read_password(const char *prompt, char *buf, int size)
     printf("\n");
 }
 
-// хэш пароля
+// hash password 
 void hash_password(const char *password, char out[33])
 {
     unsigned long h = 5381;
@@ -46,7 +45,7 @@ void hash_password(const char *password, char out[33])
     sprintf(out, "%016lx", h);
 }
 
-// check login
+// check login 
 int valid_login(const char *login)
 {
     int i;
@@ -57,7 +56,7 @@ int valid_login(const char *login)
     return 1;
 }
 
-// путь к файл login
+// путь к файлу (user_path)
 void user_path(const char *login, char *out, int size)
 {
     snprintf(out, size, "%s/%s.txt", USERS_DIR, login);
@@ -71,17 +70,17 @@ int user_exists(const char *login)
     return stat(path, &st) == 0;
 }
 
-// create new login
+// create new user 
 int create_user(const char *login, const char *password)
 {
     char path[512], hash[33];
 
     if (!valid_login(login)) {
-        printf("    Логин: только буквы/цифры/_, начинается с буквы или _.\n");
+        printf("[!] Логин: только буквы/цифры/_, начинается с буквы или _.\n");
         return 0;
     }
     if (user_exists(login)) {
-        printf("Пользователь '%s' уже есть.\n", login);
+        printf("[!] Пользователь '%s' уже есть.\n", login);
         return 0;
     }
 
@@ -89,20 +88,20 @@ int create_user(const char *login, const char *password)
     user_path(login, path, sizeof(path));
 
     FILE *f = fopen(path, "w");
-    if (!f) { printf("Не могу создать файл(.\n"); return 0; }
+    if (!f) { printf("[!] Не могу создать файл.\n"); return 0; }
     fprintf(f, "%s:%s\n", login, hash);
     fclose(f);
 
-    printf("Пользователь '%s' создан.\n", login);
+    printf("[+] Пользователь '%s' создан.\n", login);
     return 1;
 }
 
-// delete login
+/* ---------- УДАЛЕНИЕ ПОЛЬЗОВАТЕЛЯ ---------- */
 int delete_user(const char *login)
 {
     char path[512];
     if (!user_exists(login)) {
-        printf("Нет такого пользователя!\n");
+        printf("[!] Нет такого пользователя.\n");
         return 0;
     }
     user_path(login, path, sizeof(path));
@@ -111,7 +110,7 @@ int delete_user(const char *login)
     return 1;
 }
 
-// change password
+// changing password 
 int change_password(const char *login)
 {
     char path[512], pwd[PASS], pwd2[PASS], hash[33];
@@ -142,13 +141,12 @@ int change_password(const char *login)
     return 1;
 }
 
-// list login
+// list all user 
 void list_users(void)
 {
     char cmd[512];
     printf("Пользователи:\n");
     fflush(stdout);
-    // Формируем безопасную команду с подстановкой переменной USERS_DIR
     snprintf(cmd, sizeof(cmd), "ls \"%s\" 2>/dev/null | sed 's/\\.txt$//' | sed 's/^/  - /'", USERS_DIR);
     system(cmd);
 }
@@ -178,12 +176,12 @@ int check_password(const char *login, const char *password)
     return strcmp(stored_login, login) == 0 && strcmp(stored_hash, hash) == 0;
 }
 
-// admin-console
+// root-console 
 void admin_shell(void)
 {
     char line[LINE], pwd[PASS], pwd2[PASS];
 
-    printf("\n ___СЕКРЕТНАЯ КОНСОЛЬ___\n");
+    printf("\n___СЕКРЕТНАЯ КОНСОЛЬ___\n");
     printf("Команды: add <login>, del <login>, list, passwd <login>, exit\n\n");
 
     while (1) {
@@ -206,29 +204,29 @@ void admin_shell(void)
             list_users();
         }
         else if (strcmp(cmd, "add") == 0) {
-            if (!arg) { printf("[!] Укажите логин.\n"); continue; }
+            if (!arg) { printf("!Укажите логин.\n"); continue; }
             read_password("Пароль: ", pwd, sizeof(pwd));
             read_password("Повтор: ", pwd2, sizeof(pwd2));
-            if (strcmp(pwd, pwd2) != 0) { printf("Не совпадают!\n"); continue; }
-            if (strlen(pwd) < 3)       { printf("Короткий пароль!\n"); continue; }
+            if (strcmp(pwd, pwd2) != 0) { printf("!Не совпадают.\n"); continue; }
+            if (strlen(pwd) < 3)       { printf("!Короткий пароль.\n"); continue; }
             create_user(arg, pwd);
         }
         else if (strcmp(cmd, "del") == 0) {
-            if (!arg) { printf("Укажите логин!\n"); continue; }
+            if (!arg) { printf("!Укажите логин.\n"); continue; }
             delete_user(arg);
         }
         else if (strcmp(cmd, "passwd") == 0) {
-            if (!arg) { printf("Укажите логин!\n"); continue; }
+            if (!arg) { printf("!Укажите логин.\n"); continue; }
             change_password(arg);
         }
         else {
-            printf("Неизвестная команда?!: %s\n", cmd);
+            printf("!Неизвестная команда: %s\n", cmd);
         }
     }
-    printf("ВЫХОД\n\n");
+    printf("___ВЫХОД___\n\n");
 }
 
-// settigns (ключ и папка)
+// setigns
 void setup(void)
 {
     struct stat st;
@@ -246,7 +244,7 @@ void setup(void)
     }
 }
 
-// чтение secret-key
+// reading secret key 
 void get_secret_key(char *buf, int size)
 {
     FILE *f = fopen(SECRET_KEY_FILE, "r");
@@ -257,41 +255,38 @@ void get_secret_key(char *buf, int size)
     fclose(f);
 }
 
-// авторизация
+// login flow 
 int login_flow(char *out_login, int size)
 {
     char login[LOGIN], password[PASS], secret[128];
-
     get_secret_key(secret, sizeof(secret));
-
     printf("Логин: ");
     fflush(stdout);
     if (!fgets(login, sizeof(login), stdin)) return 0;
     login[strcspn(login, "\r\n")] = 0;
-
     if (secret[0] && strcmp(login, secret) == 0) {
         admin_shell();
         return 0;
     }
 
     if (!user_exists(login)) {
-        printf("[!] Неверный пользователь.\n");
+        printf("!Неверный пользователь.\n");
         return 0;
     }
 
     read_password("Пароль: ", password, sizeof(password));
 
     if (!check_password(login, password)) {
-        printf("[!] Неверный пароль.\n");
+        printf("!Неверный пароль.\n");
         return 0;
     }
 
-    printf("[+] Добро пожаловать, %s!\n", login);
+    printf("Добро пожаловать, %s!\n", login);
     snprintf(out_login, size, "%s", login);
     return 1;
 }
 
-// console defolt user
+// defolt user console 
 void user_session(const char *login)
 {
     char line[LINE];
