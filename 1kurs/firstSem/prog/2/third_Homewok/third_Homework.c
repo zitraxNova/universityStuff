@@ -9,6 +9,10 @@
 const char *USERS_DIR = "users";
 const char *SECRET_KEY_FILE = "secret.key";
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7466272df8f1091fd39e8a9050b90a35bb8e2dce
 enum {
     LINE  = 256,
     LOGIN = 64,

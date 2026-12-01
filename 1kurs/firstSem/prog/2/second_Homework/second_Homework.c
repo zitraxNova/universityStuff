@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -6,50 +7,67 @@ void prosm(int size, double **matrix) {
     for (int i = 0; i < size; i++) {
         for (int j = 0; j < size; j++)
             printf("%g ", matrix[i][j]);
+
         printf("\n");
     }
 }
 
 // Метод Гаусса
-void gauss(int size, double **matrix) {
-    for (int i = 0; i < size; i++)
-        for (int j = 0; j < size - 1 - i; j++) {
+void gauss(int size, double **matrix, double *opred) {
+    *opred = 1;
 
-            if (matrix[i][i] == 0) {
-                int flag = 0;
+    for (int i = 0; i < size - 1; i++) {
 
-                for (int kef = i + 1; kef < size; kef++) {
-                    if (matrix[kef][i] == 0) continue;
+        if (matrix[i][i] == 0) {
+            int flag = 0;
 
+            for (int kef = i + 1; kef < size; kef++) {
+                if (matrix[kef][i] != 0) {
                     for (int i2 = 0; i2 < size; i2++) {
-                        int peremen = matrix[kef][i2];
+                        double peremen = matrix[kef][i2];
                         matrix[kef][i2] = matrix[i][i2];
                         matrix[i][i2] = peremen;
                     }
-                    flag = 1;
-                }
 
-                if (flag == 0) {
-                    printf("Определитель: 0\n");
-                    return;
+                    *opred *= -1;
+                    flag = 1;
+                    break;
                 }
             }
 
-            double koef = matrix[j + i + 1][i] / matrix[i][i];
+            if (flag == 0) {
+                *opred = 0;
+                return;
+            }
+        }
+
+        for (int j = i + 1; j < size; j++) {
+            double koef = matrix[j][i] / matrix[i][i];
 
             for (int t = 0; t < size; t++)
-                matrix[j + i + 1][t] -= koef * matrix[i][t];
+                matrix[j][t] -= koef * matrix[i][t];
         }
+    }
+
+    for (int i = 0; i < size; i++)
+        *opred *= matrix[i][i];
 }
 
 int main() {
     int size;
+
     printf("Введите размер матрицы. (Только квадратные матрицы имеют определитель)\n");
     scanf("%d", &size);
 
-    printf("Вводите числа в матрицу: \n");
+    if (size <= 0) {
+        printf("Некорректный размер матрицы!");
+        return 1;
+    }
 
-    double **matrix = (double**)malloc(size * sizeof(double*)), opred = 1;
+    printf("Вводите числа в матрицу:\n");
+
+    double **matrix = (double**)malloc(size * sizeof(double*));
+    double opred = 1;
 
     if (matrix == NULL) {
         printf("Ошибка, память не выделилась!");
@@ -58,8 +76,14 @@ int main() {
 
     for (int i = 0; i < size; i++) {
         matrix[i] = (double*)malloc(size * sizeof(double));
+
         if (matrix[i] == NULL) {
             printf("Ошибка, память не выделилась!");
+
+            for (int j = 0; j < i; j++)
+                free(matrix[j]);
+
+            free(matrix);
             return 1;
         }
     }
@@ -69,13 +93,10 @@ int main() {
             scanf("%lf", &matrix[i][j]);
 
     // Вызов метода Гаусса
-    gauss(size, matrix);
+    gauss(size, matrix, &opred);
 
-    printf("\n\n");
+    printf("\nМатрица после метода Гаусса:\n");
     prosm(size, matrix);
-
-    for (int i = 0; i < size; i++)
-        opred *= matrix[i][i];
 
     printf("Определитель: %g\n", opred);
 
@@ -83,5 +104,6 @@ int main() {
         free(matrix[i]);
 
     free(matrix);
+
     return 0;
 }
