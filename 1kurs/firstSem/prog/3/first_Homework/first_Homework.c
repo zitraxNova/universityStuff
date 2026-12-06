@@ -86,14 +86,17 @@ void register_student() {
 int read_student(int id, Student *student) {
     char filename[150];
     sprintf(filename, "%s/%d.txt", DIR_NAME, id);
+
     FILE *file = fopen(filename, "r");
+
     if (file == NULL)
         return 0;
 
     fscanf(file, " %99[^\n]", (*student).fio);
-    fscanf(file, "%d", (*student).id);
-    fscanf(file, "%d", (*student).age);
-    fscanf(file, "%d", (*student).course);
+    fscanf(file, "%d", &(*student).id);
+    fscanf(file, "%d", &(*student).age);
+    fscanf(file, "%d", &(*student).course);
+
     fclose(file);
 
     return 1;
