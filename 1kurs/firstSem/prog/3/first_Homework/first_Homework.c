@@ -5,42 +5,50 @@
 #include <dirent.h>
 #include <sys/stat.h>
 
-#define FIO_SIZE 100
-#define DIR_NAME "students"
+// константы 
+#define FIO_SIZE 100 // макс размер для файла хранения ФИО
+#define DIR_NAME "students" // название папки где будут хранится анкеты студентов 
 
-typedef struct {
-    char fio[FIO_SIZE];
-    int id;
-    int age;
-    int course;
-} Student;
+typedef struct { // typedef - позволяет создать новое имя для домена / struct - обьявляет структуру  
+    char fio[FIO_SIZE]; // выделяется массив размеров 100 символов 
+    int id; // хранит в себе id студенты 
+    int age; // хранит в себе возраст студента 
+    int course; // хранит в себе курс студента 
+} Student; // имя нового типа данных 
 
 // Создание папки для студентов
 void create_directory() {
-    mkdir(DIR_NAME, 0777);
+    mkdir(DIR_NAME, 0777); // права 777 чтение/запись/редакт для всез пользователей 
+    // mkdir - системная функция создания дериктория 
 }
+// выхлоп у этого (появление папки на пк со всеми пользователями заргеннами в системе)
+
 
 // Сохранение студента в отдельный файл
 void save_student(Student student) {
-    char filename[150];
+    char filename[150]; // почему 150? Чтобы поместилось название папки id расширение файла + дополнительные символы
 
     sprintf(filename, "%s/%d.txt", DIR_NAME, student.id);
+    // %s - строка название папки 
+    // %d - целое число id студента
+    // Пример students/123.txt - это если id студента равен 123
 
-    FILE *file = fopen(filename, "w");
+    FILE *file = fopen(filename, "w"); // если файла нет то он создается / Если уже есть, его содержимое стирается
+    // w - режим записи 
 
+    // проверка на то что открылся ли вообще файл 
     if (file == NULL) {
         printf("Ошибка создания файла!\n");
         return;
     }
-
+// запись информации о студенте в файл ФИО/id/возраст/курс
     fprintf(file, "%s\n%d\n%d\n%d\n",
             student.fio,
             student.id,
             student.age,
             student.course);
 
-    fclose(file);
-
+    fclose(file); // закрытие файла после записи 
     printf("Студент успешно зарегистрирован!\n");
 }
 
@@ -82,10 +90,10 @@ int read_student(int id, Student *student) {
     if (file == NULL)
         return 0;
 
-    fscanf(file, " %99[^\n]", student->fio);
-    fscanf(file, "%d", &student->id);
-    fscanf(file, "%d", &student->age);
-    fscanf(file, "%d", &student->course);
+    fscanf(file, " %99[^\n]", (*student).fio);
+    fscanf(file, "%d", (*student).id);
+    fscanf(file, "%d", (*student).age);
+    fscanf(file, "%d", (*student).course);
     fclose(file);
 
     return 1;
@@ -117,7 +125,7 @@ void show_all_students() {
         printf("Список студентов пуст!\n");
         return;
     }
-    printf("\n--- СПИСОК СТУДЕНТОВ ---\n");
+    printf("\n ===СПИСОК СТУДЕНТОВ ===\n");
     int count = 0;
     while ((entry = readdir(dir)) != NULL) {
         int id;
